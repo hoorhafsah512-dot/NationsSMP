@@ -19,6 +19,22 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Install Citizens2 from CI
+        run: |
+          BASE="https://ci.citizensnpcs.co/job/Citizens2/lastSuccessfulBuild/artifact/dist/target"
+          FILENAME=$(curl -sf "$BASE/" | grep -oP '(?<=href=")[^"]*-all\.jar' | head -1)
+          [ -z "$FILENAME" ] && FILENAME="Citizens-2.0.33-SNAPSHOT-all.jar"
+          echo "Downloading Citizens2: $FILENAME"
+          curl -L -o citizens.jar "$BASE/$FILENAME"
+          mvn install:install-file \
+            -Dfile=citizens.jar \
+            -DgroupId=net.citizensnpcs \
+            -DartifactId=citizens-main \
+            -Dversion=2.0.33-SNAPSHOT \
+            -Dpackaging=jar \
+            -Dclassifier=all -q
+          echo "Citizens2 installed."
+
       - name: Build with Maven
         run: mvn clean package -B
 
